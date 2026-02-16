@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משחק מילים ארמיות מהגמרא</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2d5c8a 0%, #4a7ba7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d5c8a;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2d5c8a;
+        }
+
+        .question-card {
+            background: linear-gradient(135deg, #2d5c8a 0%, #4a7ba7 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(45, 92, 138, 0.3);
+        }
+
+        .aramaic-word {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            line-height: 1.4;
+        }
+
+        .question-number {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            color: #333;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #2d5c8a;
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.05em;
+            font-weight: 500;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .feedback.wrong {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .next-btn {
+            background: #2d5c8a;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: block;
+        }
+
+        .next-btn:hover {
+            background: #234766;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(45, 92, 138, 0.3);
+        }
+
+        .game-over {
+            text-align: center;
+            display: none;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #2d5c8a;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .restart-btn {
+            background: #2d5c8a;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: #234766;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(45, 92, 138, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2d5c8a 0%, #4a7ba7 100%);
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        .mode-selection {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .mode-btn:hover {
+            border-color: #2d5c8a;
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.selected {
+            background: #2d5c8a;
+            color: white;
+            border-color: #2d5c8a;
+        }
+
+        .mode-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .mode-desc {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-btn {
+            background: #2d5c8a;
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .start-btn:hover {
+            background: #234766;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(45, 92, 138, 0.3);
+        }
+
+        @media (max-width: 600px) {
+            .aramaic-word {
+                font-size: 1.8em;
+            }
+            
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-selection {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>📚 משחק מילים ארמיות מהגמרא</h1>
+        <p class="subtitle">למד את המונחים הארמיים הנפוצים בגמרא</p>
+
+        <div class="start-screen" id="startScreen">
+            <h2 style="margin-bottom: 20px;">בחר רמת קושי:</h2>
+            <div class="mode-selection">
+                <div class="mode-btn selected" id="easyMode" onclick="selectMode('easy')">
+                    <div class="mode-title">🌱 קל</div>
+                    <div class="mode-desc">10 שאלות</div>
+                </div>
+                <div class="mode-btn" id="mediumMode" onclick="selectMode('medium')">
+                    <div class="mode-title">🌿 בינוני</div>
+                    <div class="mode-desc">20 שאלות</div>
+                </div>
+                <div class="mode-btn" id="hardMode" onclick="selectMode('hard')">
+                    <div class="mode-title">🌳 קשה</div>
+                    <div class="mode-desc">כל המילים</div>
+                </div>
+            </div>
+            <button class="start-btn" onclick="startGame()">התחל משחק!</button>
+        </div>
+
+        <div id="gameContent" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">שאלה</div>
+                    <div class="stat-value" id="questionNum">1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">נכונות</div>
+                    <div class="stat-value" id="correctCount">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">ציון</div>
+                    <div class="stat-value" id="score">0%</div>
+                </div>
+            </div>
+
+            <div id="gameArea">
+                <div class="question-card">
+                    <div class="question-number">מה המשמעות של:</div>
+                    <div class="aramaic-word" id="aramaicWord"></div>
+                </div>
+
+                <div class="options" id="options"></div>
+
+                <div class="feedback" id="feedback"></div>
+
+                <button class="next-btn" id="nextBtn">השאלה הבאה →</button>
+            </div>
+
+            <div class="game-over" id="gameOver">
+                <h2>🎉 כל הכבוד! סיימת את המשחק!</h2>
+                <div class="final-score" id="finalScore"></div>
+                <p id="finalMessage"></p>
+                <button class="restart-btn" onclick="location.reload()">שחק שוב</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            { aramaic: "אגב דיקירא", hebrew: "מאחר שכבדים" },
+            { aramaic: "אגב דחשיבי", hebrew: "מאחר שחשובים" },
+            { aramaic: "אמרינן", hebrew: "אמרנו" },
+            { aramaic: "מאי", hebrew: "מה" },
+            { aramaic: "סבי", hebrew: "זקנים" },
+            { aramaic: "דאזלי", hebrew: "שהולכים" },
+            { aramaic: "אתיגרא", hebrew: "על מקל" },
+            { aramaic: "לקוטי בתר לקוטי", hebrew: "מלקטים אחר מלקטים" },
+            { aramaic: "נהי", hebrew: "אמנם" },
+            { aramaic: "דהכא", hebrew: "כאן" },
+            { aramaic: "איכא", hebrew: "יש" },
+            { aramaic: "דוכתא", hebrew: "מקום" },
+            { aramaic: "אחריתא", hebrew: "אחר" },
+            { aramaic: "אמרי", hebrew: "אומרים" },
+            { aramaic: "הנך", hebrew: "אלו" },
+            { aramaic: "מעיקרא", hebrew: "מלכתחילה" },
+            { aramaic: "איתמר", hebrew: "נאמר (פתיחה להבאת מחלוקת)" },
+            { aramaic: "אמאי", hebrew: "מדוע" },
+            { aramaic: "כולי עלמא", hebrew: "כל העולם (כולם)" },
+            { aramaic: "התם נמי", hebrew: "גם שם" },
+            { aramaic: "פליגי", hebrew: "חולקים" },
+            { aramaic: "הכא נמי", hebrew: "גם כאן" },
+            { aramaic: "דשמעיניה", hebrew: "שנשמע" },
+            { aramaic: "דכי אתא", hebrew: "כשבא" },
+            { aramaic: "אתא", hebrew: "בא" },
+            { aramaic: "לידיה", hebrew: "לידו" },
+            { aramaic: "איסורא", hebrew: "איסור" },
+            { aramaic: "אגב דיקירי", hebrew: "מאחר שכבדים" },
+            { aramaic: "דלכי ידע", hebrew: "לכשידע" },
+            { aramaic: "מיניה", hebrew: "ממנו" },
+            { aramaic: "מידע ידע", hebrew: "יודע הוא" },
+            { aramaic: "אית לי", hebrew: "יש לי" },
+            { aramaic: "בגויה", hebrew: "בו (בחפץ)" },
+            { aramaic: "יהבנא", hebrew: "אביא / אתן" },
+            { aramaic: "סימנא", hebrew: "סימן" },
+            { aramaic: "שקיל", hebrew: "אקח / אטול" },
+            { aramaic: "שקילנא", hebrew: "אקח / אטול" },
+            { aramaic: "אית", hebrew: "יש" },
+            { aramaic: "רחמנא", hebrew: "הקב\"ה" },
+            { aramaic: "שרייה", hebrew: "התיר" },
+            { aramaic: "כדבעינן", hebrew: "כמו" },
+            { aramaic: "דהא", hebrew: "שזה / שהרי" },
+            { aramaic: "לקמן", hebrew: "לפנינו" },
+            { aramaic: "מהשתא", hebrew: "מעכשיו" },
+            { aramaic: "תא שמע", hebrew: "בוא שמע (פתיחה להבאת מקור)" }
+        ];
+
+        let currentQuestion = 0;
+        let correctAnswers = 0;
+        let selectedAnswer = null;
+        let shuffledVocab = [];
+        let selectedMode = 'easy';
+
+        function selectMode(mode) {
+            selectedMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('selected'));
+            document.getElementById(mode + 'Mode').classList.add('selected');
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameContent').style.display = 'block';
+            
+            let numQuestions;
+            switch(selectedMode) {
+                case 'easy': numQuestions = 10; break;
+                case 'medium': numQuestions = 20; break;
+                case 'hard': numQuestions = vocabulary.length; break;
+            }
+            
+            shuffledVocab = shuffleArray(vocabulary).slice(0, numQuestions);
+            loadQuestion();
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function getRandomOptions(correctAnswer, allWords) {
+            const options = [correctAnswer];
+            const otherWords = allWords.filter(w => w.hebrew !== correctAnswer);
+            
+            while (options.length < 4 && otherWords.length > 0) {
+                const randomIndex = Math.floor(Math.random() * otherWords.length);
+                const word = otherWords.splice(randomIndex, 1)[0];
+                options.push(word.hebrew);
+            }
+            
+            return shuffleArray(options);
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= shuffledVocab.length) {
+                showGameOver();
+                return;
+            }
+
+            const current = shuffledVocab[currentQuestion];
+            document.getElementById('aramaicWord').textContent = current.aramaic;
+            document.getElementById('questionNum').textContent = currentQuestion + 1;
+            document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
+            document.getElementById('nextBtn').classList.remove('show');
+            
+            const progress = ((currentQuestion) / shuffledVocab.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            const options = getRandomOptions(current.hebrew, vocabulary);
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(option, current.hebrew, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(selected, correct, btn) {
+            if (selectedAnswer !== null) return;
+
+            selectedAnswer = selected;
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(b => b.disabled = true);
+
+            const feedback = document.getElementById('feedback');
+            const nextBtn = document.getElementById('nextBtn');
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                feedback.textContent = '✓ נכון מאוד! כל הכבוד!';
+                feedback.classList.add('show', 'correct');
+                correctAnswers++;
+                document.getElementById('correctCount').textContent = correctAnswers;
+            } else {
+                btn.classList.add('wrong');
+                allButtons.forEach(b => {
+                    if (b.textContent === correct) {
+                        b.classList.add('correct');
+                    }
+                });
+                feedback.textContent = `✗ לא נכון. התשובה הנכונה היא: ${correct}`;
+                feedback.classList.add('show', 'wrong');
+            }
+
+            const percentage = Math.round((correctAnswers / (currentQuestion + 1)) * 100);
+            document.getElementById('score').textContent = percentage + '%';
+
+            nextBtn.classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            loadQuestion();
+        }
+
+        function showGameOver() {
+            document.getElementById('gameArea').style.display = 'none';
+            const gameOver = document.getElementById('gameOver');
+            gameOver.classList.add('show');
+
+            const percentage = Math.round((correctAnswers / shuffledVocab.length) * 100);
+            document.getElementById('finalScore').textContent = `${correctAnswers}/${shuffledVocab.length} (${percentage}%)`;
+
+            let message = '';
+            if (percentage === 100) {
+                message = '🌟 מושלם! אתה תלמיד חכם גדול!';
+            } else if (percentage >= 80) {
+                message = '👏 מצוין! ממשיך ללמוד יפה!';
+            } else if (percentage >= 60) {
+                message = '👍 יפה מאוד! עוד קצת חזרה ותהיה מושלם!';
+            } else {
+                message = '💪 התחלה טובה! תמשיך ללמוד ותראה שיפור!';
+            }
+            document.getElementById('finalMessage').textContent = message;
+        }
+
+        document.getElementById('nextBtn').onclick = nextQuestion;
+    </script>
+</body>
+</html>
